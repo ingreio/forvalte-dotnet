@@ -5,7 +5,7 @@ The `Forvalte` package targets .NET 8 and .NET Standard 2.1.
 ## Install from GitHub
 
 ```sh
-git clone --branch v0.1.0 https://github.com/ingreio/forvalte-dotnet
+git clone --branch v1.0.0 https://github.com/ingreio/forvalte-dotnet
 dotnet add reference forvalte-dotnet/src/Forvalte/Forvalte.csproj
 ```
 

@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <PackageId>Forvalte</PackageId>
-    <Version>0.1.0</Version>
+    <Version>1.0.0</Version>
     <Authors>Ingreio</Authors>
     <Description>Forvalte billing API client, offline license verification, and webhook verification.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
