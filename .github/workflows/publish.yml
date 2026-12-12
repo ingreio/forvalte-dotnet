@@ -1,0 +1,33 @@
+name: Publish Forvalte to NuGet
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    if: github.repository == 'ingreio/forvalte-dotnet' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "$GITHUB_REF" = refs/heads/main # GitHub expressions ignore case.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet pack src/Forvalte/Forvalte.csproj --configuration Release -p:ContinuousIntegrationBuild=true
+      - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - name: Publish Forvalte
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          packages=(src/Forvalte/bin/Release/Forvalte.*.nupkg)
+          test "${#packages[@]}" -eq 1
+          unzip -p "${packages[0]}" Forvalte.nuspec | grep -F '<id>Forvalte</id>'
+          dotnet nuget push "${packages[0]}" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
