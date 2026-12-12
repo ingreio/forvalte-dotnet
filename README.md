@@ -2,14 +2,12 @@
 
 The `Forvalte` package targets .NET 8 and .NET Standard 2.1.
 
-## Install
+## Install from GitHub
 
 ```sh
 git clone --branch v0.1.0 https://github.com/ingreio/forvalte-dotnet
 dotnet add reference forvalte-dotnet/src/Forvalte/Forvalte.csproj
 ```
-
-Registry publish pending: NuGet `Forvalte`.
 
 ## ASP.NET Core
 
@@ -69,6 +67,6 @@ bool valid = LicenseVerifier.Verify(signedLicense, trustedPublicKeyBase64Url);
 ## Build and test
 
 ```sh
-dotnet test Forvalte.sln --configuration Release
-dotnet pack src/Forvalte/Forvalte.csproj --configuration Release --no-build
+mise exec dotnet@8 -- dotnet test sdk/dotnet/Forvalte.sln --configuration Release
+mise exec dotnet@8 -- dotnet pack sdk/dotnet/src/Forvalte/Forvalte.csproj --configuration Release --no-build
 ```
