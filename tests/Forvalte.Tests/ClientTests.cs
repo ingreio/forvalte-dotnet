@@ -39,6 +39,23 @@ public sealed class ClientTests
     }
 
     [Theory]
+    [InlineData(null, null, null, "{}")]
+    [InlineData("Ada", null, "user-token", """{"name":"Ada"}""")]
+    [InlineData("", "", null, """{"name":"","email":""}""")]
+    public async Task IdentifySendsPutAndPreservesOmittedFields(string? name, string? email, string? userToken, string expected)
+    {
+        using var http = new HttpClient(new Stub(request =>
+        {
+            AssertRequest(request, HttpMethod.Put, CustomerUrl.TrimEnd('/'), token: userToken);
+            Assert.False(request.Headers.Contains("Idempotency-Key"));
+            AssertJson(request, expected);
+            return Ok("""{"id":"owner/with space"}""");
+        }));
+        var result = await new ForvalteClient(http, BaseUrl, "test-key", userToken).IdentifyAsync(Customer, name, email);
+        Assert.Equal(Customer, result.GetProperty("id").GetString());
+    }
+
+    [Theory]
     [InlineData(null, null, null, null, """{"offeringId":"team"}""")]
     [InlineData(4, "owner@example.test", "retry-key", null, """{"offeringId":"team","quantity":4,"email":"owner@example.test"}""")]
     [InlineData(2, null, "pp-key", "paypal", """{"offeringId":"team","quantity":2,"provider":"paypal"}""")]

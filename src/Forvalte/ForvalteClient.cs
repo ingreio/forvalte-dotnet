@@ -11,6 +11,14 @@ public sealed class ForvalteClient(HttpClient httpClient, string baseUrl, string
     public Task<JsonElement> GetOfferingsAsync(CancellationToken cancellationToken = default) =>
         SendAsync(HttpMethod.Get, "/v1/offerings", cancellationToken);
 
+    public Task<JsonElement> IdentifyAsync(string customerId, string? name = null, string? email = null,
+        CancellationToken cancellationToken = default) =>
+        SendAsync(HttpMethod.Put, CustomerPath(customerId), cancellationToken, Encode(writer =>
+        {
+            if (name != null) writer.WriteString("name", name);
+            if (email != null) writer.WriteString("email", email);
+        }));
+
     public Task<JsonElement> GetEntitlementAsync(string customerId, CancellationToken cancellationToken = default) =>
         SendAsync(HttpMethod.Get, CustomerPath(customerId, "entitlement"), cancellationToken);
 
@@ -78,7 +86,8 @@ public sealed class ForvalteClient(HttpClient httpClient, string baseUrl, string
         return document.RootElement.Clone();
     }
 
-    private static string CustomerPath(string id, string action) => $"/v1/customers/{Uri.EscapeDataString(id)}/{action}";
+    private static string CustomerPath(string id) => $"/v1/customers/{Uri.EscapeDataString(id)}";
+    private static string CustomerPath(string id, string action) => $"{CustomerPath(id)}/{action}";
 
     private static byte[] Encode(Action<Utf8JsonWriter> write)
     {

@@ -5,7 +5,7 @@ The `Forvalte` package targets .NET 8 and .NET Standard 2.1.
 ## Install from NuGet
 
 ```sh
-dotnet add package Forvalte --version 1.0.0
+dotnet add package Forvalte --version 1.1.0
 ```
 
 ## ASP.NET Core
@@ -18,13 +18,14 @@ for that customer.
 using Forvalte;
 
 var billing = new ForvalteClient(http, "https://api.forvalte.com", serverKey);
+await billing.IdentifyAsync(customerId, name: displayName, email: email, cancellationToken: ct);
 var offerings = (await billing.GetOfferingsAsync(ct)).GetProperty("offerings");
 var checkout = await billing.CreateCheckoutAsync(customerId, "team_monthly", quantity: 4,
     idempotencyKey: checkoutOperationId, cancellationToken: ct);
 var checkoutUrl = checkout.GetProperty("url").GetString();
 ```
 
-`CreatePortalAsync` returns a management URL. Call `GetEntitlementAsync` to refresh
+`IdentifyAsync` records or updates a customer at signup, login, or backfill; omit `name` or `email` (`null`) to preserve stored values, or pass `""` to clear them. `CreatePortalAsync` returns a management URL. Call `GetEntitlementAsync` to refresh
 access after the customer returns. Responses are `JsonElement` values using the API's
 field names. `ForvalteException` exposes the HTTP status, error code, request ID and
 next action. For checkout and portal retries, supply the same idempotency key and
