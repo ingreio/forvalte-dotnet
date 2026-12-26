@@ -5,7 +5,7 @@ The `Forvalte` package targets .NET 8 and .NET Standard 2.1.
 ## Install from NuGet
 
 ```sh
-dotnet add package Forvalte --version 1.1.0
+dotnet add package Forvalte --version 1.2.0
 ```
 
 ## ASP.NET Core

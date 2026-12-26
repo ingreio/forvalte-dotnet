@@ -59,6 +59,9 @@ public sealed class ClientTests
     [InlineData(null, null, null, null, """{"offeringId":"team"}""")]
     [InlineData(4, "owner@example.test", "retry-key", null, """{"offeringId":"team","quantity":4,"email":"owner@example.test"}""")]
     [InlineData(2, null, "pp-key", "paypal", """{"offeringId":"team","quantity":2,"provider":"paypal"}""")]
+    [InlineData(2, null, "polar-key", "polar", """{"offeringId":"team","quantity":2,"provider":"polar"}""")]
+    [InlineData(2, null, "paddle-key", "paddle", """{"offeringId":"team","quantity":2,"provider":"paddle"}""")]
+    [InlineData(2, null, "square-key", "square", """{"offeringId":"team","quantity":2,"provider":"square"}""")]
     public async Task CheckoutEncodesBodyAndSendsIdempotencyKey(int? quantity, string? email, string? key, string? provider, string expected)
     {
         using var http = new HttpClient(new Stub(request =>
@@ -68,9 +71,7 @@ public sealed class ClientTests
             if (key == null) Assert.True(Guid.TryParse(sentKey, out _));
             else Assert.Equal(key, sentKey);
             AssertJson(request, expected);
-            return Ok(provider == "paypal"
-                ? """{"provider":"paypal","url":"https://paypal.example.test/"}"""
-                : """{"provider":"stripe","url":"https://checkout.example.test/"}""");
+            return Ok($$"""{"provider":"{{provider ?? "stripe"}}","url":"https://checkout.example.test/"}""");
         }));
         var result = await new ForvalteClient(http, BaseUrl, "test-key").CreateCheckoutAsync(Customer, "team", quantity, email, key, provider: provider);
         Assert.Equal(provider ?? "stripe", result.GetProperty("provider").GetString());
